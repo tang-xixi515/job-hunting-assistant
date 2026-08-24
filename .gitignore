@@ -1,0 +1,13 @@
+# 依赖（使用者自行 npm install）
+node_modules/
+
+# WorkBuddy 内部/运行时目录，不纳入源码分发
+.clawhub/
+.learnings/
+memory/
+
+# 系统垃圾文件
+.DS_Store
+Thumbs.db
+*.log
+__pycache__/

@@ -1,0 +1,15 @@
+{
+  "name": "job-hunting-assistant",
+  "version": "4.1.0",
+  "description": "求职助手 Skill，覆盖求职全流程的智能辅助工具。",
+  "main": "main.py",
+  "scripts": {
+    "build:docx": "node scripts/generate_resume_docx.js"
+  },
+  "keywords": ["job-hunting", "resume", "interview", "skill"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "docx": "^9.7.1"
+  }
+}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}配置 AI{% endblock %}
+{% block content %}
+  <a class="back" href="{{ url_for('index') }}">← 返回首页</a>
+  <h1>⚙️ 配置 AI</h1>
+  <p class="sub">填写 AI 提供商与 API Key，保存后立即生效（写入 config/ai_providers.yaml）。</p>
+
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+  <form method="post">
+    <label>提供商</label>
+    <select name="provider">
+      <option value="openai" {% if active == 'openai' %}selected{% endif %}>OpenAI</option>
+      <option value="gemini" {% if active == 'gemini' %}selected{% endif %}>Gemini (Google)</option>
+      <option value="claude" {% if active == 'claude' %}selected{% endif %}>Claude (Anthropic)</option>
+      <option value="local" {% if active == 'local' %}selected{% endif %}>本地模型 (Ollama)</option>
+    </select>
+
+    <label>API Key</label>
+    <input type="text" name="api_key" placeholder="留空则不修改现有值">
+
+    <label>模型</label>
+    <input type="text" name="model" value="{{ pcfg.model or '' }}" placeholder="如 gpt-4o / gemini-1.5-pro / claude-3-5-sonnet">
+
+    <label>Base URL（本地或兼容网关填写）</label>
+    <input type="text" name="base_url" value="{{ pcfg.base_url or '' }}" placeholder="本地模型默认 http://localhost:11434">
+
+    <button type="submit">保存配置</button>
+  </form>
+
+  <p class="hint">本地模型（Ollama）无需 API Key，先启动 Ollama 再填 Base URL 即可。其它提供商需先在对应平台申请 Key。</p>
+{% endblock %}

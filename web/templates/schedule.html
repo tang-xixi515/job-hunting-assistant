@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}日程管理{% endblock %}
+{% block content %}
+  <a class="back" href="{{ url_for('index') }}">← 返回首页</a>
+  <div class="mod-head">
+    <div>
+      <h1>📅 日程管理</h1>
+      <p class="sub">记录面试安排、生成提醒清单，并导出 .ics 日历文件导入手机/电脑日历（对齐纯前端版的离线日历能力）。</p>
+    </div>
+    <a class="hist-link" href="{{ url_for('history') }}">📜 历史记录</a>
+  </div>
+
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+  <form method="post" id="sched-form">
+    <fieldset>
+      <legend>➕ 添加一条面试日程</legend>
+      <label>公司 *</label>
+      <input type="text" name="company" placeholder="如：某跳动">
+      <label>岗位</label>
+      <input type="text" name="job" placeholder="如：后端开发">
+      <label>日期时间 *</label>
+      <input type="datetime-local" name="dt">
+      <label>地点（线上 / 线下）</label>
+      <input type="text" name="loc" placeholder="如：腾讯会议 / 公司总部 3 楼">
+      <label>类型</label>
+      <input type="text" name="type" placeholder="如：初面 / 技术面 / HR 面">
+      <label>时长（分钟）</label>
+      <input type="number" name="len" placeholder="60">
+      <label>联系人</label>
+      <input type="text" name="con" placeholder="面试官 / HR 姓名或方式">
+      <label>提醒时间（可多选，导入日历后到点自动弹通知）</label>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:6px">
+        <label style="display:flex;align-items:center;gap:6px;font-weight:400"><input type="checkbox" name="remind" value="1d"> 提前 1 天</label>
+        <label style="display:flex;align-items:center;gap:6px;font-weight:400"><input type="checkbox" name="remind" value="2h"> 提前 2 小时</label>
+        <label style="display:flex;align-items:center;gap:6px;font-weight:400"><input type="checkbox" name="remind" value="30m" checked> 提前 30 分钟</label>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">添加日程</button>
+      </div>
+    </fieldset>
+  </form>
+
+  {% if schedules %}
+  <section class="activity" style="margin-top:26px">
+    <h2>📋 已记录日程（{{ schedules|length }} 条）</h2>
+    <ul class="hist-list">
+      {% for s in schedules %}
+      <li style="flex-direction:column;align-items:stretch;gap:6px;padding:12px 6px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="dot">●</span>
+          <b>{{ s.company }}{% if s.job %} · {{ s.job }}{% endif %}</b>
+          {% if s.type %}<span class="badge warn" style="margin-left:4px">{{ s.type }}</span>{% endif %}
+          <span class="t">{{ s.dt or '未填时间' }}</span>
+        </div>
+        <div style="color:var(--muted);font-size:13px">
+          {% if s.loc %}地点：{{ s.loc }} ｜ {% endif %}时长：{{ s.len or '?' }} 分钟{% if s.con %} ｜ 联系人：{{ s.con }}{% endif %}
+        </div>
+        {% if s.remind %}
+        <div style="color:var(--muted);font-size:13px">提醒：{{ s.remind|join('、') }}</div>
+        {% endif %}
+        <div style="display:flex;gap:14px;margin-top:4px">
+          <a href="{{ url_for('schedule_ics', idx=s.id) }}" class="hist-link" style="margin:0">⬇ 导出 .ics 日历</a>
+          <a href="{{ url_for('schedule_delete', idx=s.id) }}" class="hist-link" style="margin:0;color:var(--warn)"
+             onclick="return confirm('确定删除这条日程？')">🗑 删除</a>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% else %}
+  <p class="hint" style="margin-top:22px">还没有日程，添加第一条面试安排试试。</p>
+  {% endif %}
+{% endblock %}

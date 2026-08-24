@@ -1,0 +1,20 @@
+# Job Hunting Assistant - Python依赖
+
+# 核心依赖
+pyyaml>=6.0          # YAML配置解析
+openai>=1.0          # OpenAI API
+google-generativeai>=0.3  # Gemini API
+anthropic>=0.7       # Claude API
+
+# Web UI（可选）
+flask>=3.0           # Web框架
+jinja2>=3.1          # 模板引擎
+
+# 文档生成
+docx>=0.2.4          # Word文档生成
+
+# 数据处理
+pandas>=2.0          # Excel数据处理
+
+# 测试
+pytest>=7.0          # 单元测试

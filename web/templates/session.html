@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ module_name }} · 历史记录{% endblock %}
+{% block content %}
+  <a class="back" href="{{ url_for('history') }}">← 返回历史</a>
+  <h1>{{ module.icon if module else '📄' }} {{ module_name }}</h1>
+  <p class="sub">记录时间：{{ s.ts[:4] }}-{{ s.ts[4:6] }}-{{ s.ts[6:8] }} {{ s.ts[9:11] }}:{{ s.ts[11:13] }}:{{ s.ts[13:15] }}</p>
+
+  <div class="result">
+    <div class="result-bar">
+      <span>结果</span>
+      <button onclick="downloadText('result-text','{{ module_name }}-{{ s.ts }}.md')">下载 .md</button>
+    </div>
+    <pre id="result-text">{{ s.result }}</pre>
+  </div>
+
+  {% if s.form %}
+  <details class="orig-form">
+    <summary>当时填写的内容</summary>
+    <div class="kv">
+      {% for k, v in s.form.items() %}
+        {% if v %}
+          <div class="kv-row"><span>{{ k }}</span><b>{{ v }}</b></div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </details>
+
+  <script>
+    function downloadText(id, filename) {
+      var t = document.getElementById(id).textContent;
+      var blob = new Blob([t], { type: 'text/markdown;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+  </script>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}求职助手 · 首页{% endblock %}
+{% block content %}
+
+  {# ---- 成长仪表盘 ---- #}
+  <section class="dash">
+    <div class="dash-left">
+      <div class="level-ring" style="--p:{{ level.score }}">
+        <div class="level-inner">
+          <div class="lv">Lv{{ level.level }}</div>
+          <div class="lv-title">{{ level.title }}</div>
+          <div class="lv-score">{{ level.score }}<span>/100 求职力</span></div>
+        </div>
+      </div>
+      <div class="dash-meta">
+        <div class="progress-wrap">
+          <div class="progress-label">模块进度 <b>{{ used_modules|length }}/{{ total_modules }}</b></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:{{ (used_modules|length / total_modules * 100)|round }}%"></div></div>
+        </div>
+        <div class="streak">🔥 连续打卡 <b>{{ profile.streak.days }}</b> 天 · 🧠 测评最佳 <b>{{ profile.quiz.best }}%</b></div>
+        <div class="hint">越用越好用：你的每次填写都会沉淀成「求职档案」，后续生成会引用过往结论。</div>
+      </div>
+    </div>
+
+    <div class="badges">
+      <div class="badges-title">成就徽章（{{ badges|length }}/{{ total_badges }}）</div>
+      <div class="badge-row">
+        {% for b in badges %}
+          <div class="badge-item earned" title="{{ b.desc }}"><span>{{ b.icon }}</span><small>{{ b.name }}</small></div>
+        {% else %}
+          <div class="badge-empty">还没有徽章，去用任意模块解锁第一枚吧 👉</div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <h1>求职全流程助手</h1>
+  <p class="sub">选择下面的功能开始。未配置 AI 时进入「演示模式」，配置 API Key 后即可获得真实结果。</p>
+  <div class="grid">
+    {% for m in modules %}
+      <a class="card" href="{{ url_for('module', key=m.key) }}">
+        <div class="ico">{{ m.icon }}</div>
+        <div class="name">{% if m.key in used_modules %}✅ {% endif %}{{ m.name }}</div>
+        <div class="desc">{{ m.desc }}</div>
+      </a>
+    {% endfor %}
+  </div>
+
+  {# ---- 最近动态 ---- #}
+  {% if profile.activity %}
+  <section class="activity">
+    <h2>📈 最近动态</h2>
+    <ul>
+      {% for a in profile.activity[:6] %}
+        <li>
+          <span class="dot">●</span>
+          <a href="{{ url_for('history') }}">{{ a.label }}</a>
+          {% if a.score is not none %}<em>测评 {{ a.score }}%</em>{% endif %}
+          <span class="t">{{ a.ts[:4] }}-{{ a.ts[4:6] }}-{{ a.ts[6:8] }} {{ a.ts[9:11] }}:{{ a.ts[11:13] }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {# ---- 求职档案卡 ---- #}
+  {% if profile.facts %}
+  <section class="profile-card">
+    <h2>🗂 我的求职档案</h2>
+    <div class="facts">
+      {% for k, v in profile.facts.items() %}
+        <div class="fact"><span>{{ k }}</span><b>{{ v }}</b></div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+{% endblock %}

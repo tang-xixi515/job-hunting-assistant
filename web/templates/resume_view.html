@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>简历预览</title>
+<style>
+  body{margin:0;background:#eef0f3;font-family:-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;color:#222;padding:18px}
+  .page{max-width:820px;margin:0 auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .resume-doc{font-size:13.5px;line-height:1.55;color:#222;padding:30px 34px;min-height:600px}
+  .resume-doc h1{margin:0;font-size:26px;letter-spacing:1px}
+  .resume-doc .r-contact{font-size:12.5px;color:#555;margin:6px 0 14px}
+  .resume-doc h2{font-size:15px;margin:16px 0 8px;padding-bottom:4px}
+  .resume-doc .r-photo{width:96px;height:116px;object-fit:cover;border-radius:6px;border:1px solid #ddd;float:right;margin:0 0 8px 14px}
+  .resume-doc .r-ai{white-space:pre-wrap;word-break:break-word}
+  .resume-doc.t-classic h1{color:#1f3a8a}
+  .resume-doc.t-classic h2{color:#1f3a8a;border-bottom:2px solid #1f3a8a}
+  .resume-doc.t-classic .r-contact{border-bottom:1px solid #cdd7f0;padding-bottom:8px}
+  .resume-doc.t-modern{background:#fcfcfc}
+  .resume-doc.t-modern h1{color:#333}
+  .resume-doc.t-modern h2{color:#444;background:#eceef1;padding:5px 8px;border-radius:4px;border:none}
+  .resume-doc.t-modern .r-photo{border-radius:50%}
+  .resume-doc.t-minimal h1{font-weight:600;color:#111}
+  .resume-doc.t-minimal h2{color:#111;border-bottom:1px solid #111;font-weight:600}
+  .resume-doc.t-minimal .r-photo{border-radius:0;filter:grayscale(.2)}
+  .resume-doc.t-sidebar{display:flex;padding:0;min-height:600px}
+  .resume-doc.t-sidebar .r-side{background:#1f2a44;color:#e8ecf6;width:34%;padding:26px 18px}
+  .resume-doc.t-sidebar .r-side h1{color:#fff;font-size:22px}
+  .resume-doc.t-sidebar .r-side .r-contact{color:#b9c2dc;border-bottom:1px solid #3a486b;padding-bottom:10px}
+  .resume-doc.t-sidebar .r-side .r-photo{float:none;width:110px;height:132px;display:block;margin:0 auto 14px;border-radius:8px}
+  .resume-doc.t-sidebar .r-main{padding:30px 30px;flex:1}
+  .resume-doc.t-sidebar .r-main h2{color:#1f3a8a;border-bottom:2px solid #1f3a8a}
+  .toolbar{position:fixed;top:10px;right:10px;background:#fff;border:1px solid #ddd;border-radius:8px;padding:8px 10px;box-shadow:0 2px 8px rgba(0,0,0,.1);z-index:10}
+  .toolbar button,.toolbar a{margin:0 4px;font-size:13px;padding:6px 10px;border:1px solid #ccc;background:#fff;border-radius:6px;cursor:pointer;text-decoration:none;color:#222}
+  @media print{
+    @page{margin:8mm}
+    body{background:#fff;padding:0}
+    .toolbar{display:none !important}
+    .page{box-shadow:none;max-width:none;margin:0}
+    .resume-doc{padding:0}
+    .resume-doc.t-sidebar{display:flex}
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <button onclick="window.print()">🖨️ 打印 / 存PDF</button>
+    <a href="{{ url_for('module', key='resume') }}"><button type="button">← 返回修改</button></a>
+  </div>
+  <div class="page">
+  {% if template == 't-sidebar' %}
+    <div class="resume-doc t-sidebar">
+      <div class="r-side">
+        {% if photo %}<img class="r-photo" src="{{ photo }}">{% endif %}
+        <h1>{{ name or '你的名字' }}</h1>
+        {% if header %}<div class="r-contact">{{ header }}</div>{% endif %}
+      </div>
+      <div class="r-main">
+        <div class="r-ai">{{ result }}</div>
+      </div>
+    </div>
+  {% else %}
+    <div class="resume-doc {{ template }}">
+      {% if photo %}<img class="r-photo" src="{{ photo }}">{% endif %}
+      <h1>{{ name or '你的名字' }}</h1>
+      {% if header %}<div class="r-contact">{{ header }}</div>{% endif %}
+      <div class="r-ai">{{ result }}</div>
+    </div>
+  {% endif %}
+  </div>
+</body>
+</html>

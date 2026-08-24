@@ -1,0 +1,42 @@
+# Job Hunting Assistant - AI提供商配置
+# 
+# 使用说明:
+# 1. 复制此文件为 ai_providers.yaml
+# 2. 填入你的 API Key
+# 3. 选择要使用的提供商（修改 active_provider）
+
+ai:
+  # 当前激活的AI提供商 (openai / gemini / claude / local)
+  active_provider: openai
+  
+  providers:
+    # OpenAI配置
+    openai:
+      api_key: "YOUR_OPENAI_API_KEY"  # 替换为你的API Key
+      base_url: "https://api.openai.com/v1"
+      model: "gpt-4o"  # 或 gpt-3.5-turbo
+    
+    # Google Gemini配置
+    gemini:
+      api_key: "YOUR_GEMINI_API_KEY"
+      model: "gemini-pro"
+    
+    # Anthropic Claude配置
+    claude:
+      api_key: "YOUR_CLAUDE_API_KEY"
+      model: "claude-3-opus-20240229"
+    
+    # 本地LLM配置（如Ollama）
+    local:
+      base_url: "http://localhost:11434"
+      model: "llama3"
+
+# 存储配置
+storage:
+  type: local  # local / cloud
+  base_path: "./data"  # 数据存储根目录
+
+# 应用配置
+app:
+  default_language: "zh-CN"
+  log_level: "INFO"  # DEBUG / INFO / WARNING / ERROR

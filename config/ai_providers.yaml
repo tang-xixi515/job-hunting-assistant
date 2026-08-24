@@ -1,0 +1,22 @@
+ai:
+  active_provider: openai
+  providers:
+    claude:
+      api_key: YOUR_CLAUDE_API_KEY
+      model: claude-3-opus-20240229
+    gemini:
+      api_key: YOUR_GEMINI_API_KEY
+      model: gemini-pro
+    local:
+      base_url: http://localhost:11434
+      model: llama3
+    openai:
+      api_key: YOUR_OPENAI_API_KEY
+      base_url: https://api.openai.com/v1
+      model: gpt-4o
+app:
+  default_language: zh-CN
+  log_level: INFO
+storage:
+  base_path: ./data
+  type: local

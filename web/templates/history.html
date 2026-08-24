@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}历史记录{% endblock %}
+{% block content %}
+  <a class="back" href="{{ url_for('index') }}">← 返回首页</a>
+  <h1>📜 历史记录</h1>
+  <p class="sub">所有在本系统产生的结果都存档在本地（data/sessions），越用积累越多，也会让后续建议更连贯。</p>
+
+  {% if not groups %}
+    <div class="empty">还没有任何记录。去首页用任意模块生成一次，就会在这里出现 ✨</div>
+  {% endif %}
+
+  {% for g in groups %}
+    <section class="hist-group">
+      <h2>{{ g.icon }} {{ g.name }} <span class="count">{{ g.sessions|length }} 条</span></h2>
+      <ul class="hist-list">
+        {% for s in g.sessions %}
+          {% set ts = s.ts %}
+          <li>
+            <a href="{{ url_for('view_session', module=g.key, ts=ts) }}">
+              <span class="h-ts">{{ ts[:4] }}-{{ ts[4:6] }}-{{ ts[6:8] }} {{ ts[9:11] }}:{{ ts[11:13] }}</span>
+              <span class="h-sum">{{ (s.result or '') | striptags | truncate(70, True, '…') }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+{% endblock %}

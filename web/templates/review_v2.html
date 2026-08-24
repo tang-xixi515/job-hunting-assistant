@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}{{ module.name }}{% endblock %}
+{% block content %}
+  <a class="back" href="{{ url_for('index') }}">← 返回首页</a>
+  <div class="mod-head">
+    <div>
+      <h1>{{ module.icon }} {{ module.name }}</h1>
+      <p class="sub">{{ module.desc }} ｜ 结构化 40 字段复盘，AI 生成行动项清单（对齐纯前端版复盘 v2）</p>
+    </div>
+    <a class="hist-link" href="{{ url_for('history') }}">📜 历史记录</a>
+  </div>
+
+  <form method="post" id="rv-form">
+    <fieldset>
+      <legend>🏢 基本信息</legend>
+      <div class="row3">
+        <div><label>公司</label><input type="text" name="co" placeholder="例：字节跳动"></div>
+        <div><label>岗位</label><input type="text" name="job" placeholder="例：后端开发"></div>
+        <div><label>日期</label><input type="date" name="date"></div>
+      </div>
+      <div class="row3">
+        <div><label>面试轮次</label><select name="round">
+          <option>初面</option><option>2面</option><option>技术面</option><option>HR面</option><option>终面</option><option>其他</option>
+        </select></div>
+        <div><label>面试类型</label><input type="text" name="type" placeholder="初面/技术面"></div>
+        <div><label>面试官人数</label><input type="number" name="cnt" placeholder="1"></div>
+        <div><label>时长(分钟)</label><input type="number" name="len" placeholder="60"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>🎚 难度与状态</legend>
+      <div class="row3">
+        <div><label>整体难度</label><select name="diff"><option>简单</option><option>适中</option><option>困难</option></select></div>
+        <div><label>氛围</label><select name="atm"><option>轻松</option><option>一般</option><option>紧张</option></select></div>
+        <div><label>自评(1-10)</label><input type="number" name="self" min="1" max="10" placeholder="7"></div>
+      </div>
+      <label>面试后信心变化</label><select name="conf">
+        <option>更自信</option><option>持平</option><option>更怀疑</option>
+      </select>
+    </fieldset>
+
+    <fieldset>
+      <legend>📝 题目回顾</legend>
+      <label>印象最深的 3 个问题（每行一个）</label>
+      <textarea name="memo" rows="3" placeholder="1.&#10;2.&#10;3."></textarea>
+      <label>回答最好的题 + 原因</label><input type="text" name="best">
+      <label>回答最差的题 + 当时怎么说的</label><input type="text" name="worst">
+      <label>完全没准备到的问题</label><input type="text" name="unexp">
+      <label>技术深挖程度</label><select name="tech"><option>浅</option><option>中</option><option>深</option></select>
+    </fieldset>
+
+    <fieldset>
+      <legend>🤝 面试官互动</legend>
+      <div class="row3">
+        <div><label>面试官反应</label><select name="react"><option>积极</option><option>中性</option><option>冷淡</option></select></div>
+        <div><label>追问</label><select name="follow"><option>多</option><option>中</option><option>少</option></select></div>
+      </div>
+      <label>你反问了什么 / 对方怎么回</label><input type="text" name="q">
+      <label>注意到的肢体语言（看表/记笔记等）</label><input type="text" name="body">
+    </fieldset>
+
+    <fieldset>
+      <legend>🪞 自我反思</legend>
+      <label>做得好的</label><textarea name="well" rows="2"></textarea>
+      <label>可改进的</label><textarea name="bad" rows="2"></textarea>
+      <label>暴露的知识盲区</label><textarea name="gap" rows="2"></textarea>
+      <label>沟通表达问题</label><input type="text" name="comm">
+    </fieldset>
+
+    <fieldset>
+      <legend>🔮 结果预判</legend>
+      <div class="row3">
+        <div><label>通过概率</label><select name="prob"><option>很高</option><option>较高</option><option>一般</option><option>较低</option></select></div>
+        <div><label>是否提下一轮</label><select name="next_sig"><option>有</option><option>未提</option><option>不确定</option></select></div>
+      </div>
+      <label>面试官释放的信号</label><input type="text" name="sig">
+      <label>大概多久出结果</label><input type="text" name="time">
+    </fieldset>
+
+    <fieldset>
+      <legend>🚀 下一步行动</legend>
+      <label>要补的知识点</label><textarea name="learn" rows="2"></textarea>
+      <label>要重准备的问题</label><textarea name="prac" rows="2"></textarea>
+      <label>简历是否要调整 / 怎么调</label><input type="text" name="res">
+      <label>是否发感谢信 / 跟进要点</label><input type="text" name="followup">
+    </fieldset>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">生成复盘报告</button>
+    </div>
+  </form>
+
+  {% if review_result %}
+  <div class="result">
+    <div class="result-bar">
+      <span>复盘报告</span>
+      <button onclick="downloadText('rv-text','面试复盘报告.md')">下载 .md</button>
+    </div>
+    <pre id="rv-text">{{ review_result }}</pre>
+  </div>
+  {% endif %}
+
+  <script>
+    function downloadText(id, filename) {
+      var t = document.getElementById(id).textContent;
+      var blob = new Blob([t], { type: 'text/markdown;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+  </script>
+{% endblock %}

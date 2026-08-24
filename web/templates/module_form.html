@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}{{ module.name }}{% endblock %}
+{% block content %}
+  <a class="back" href="{{ url_for('index') }}">← 返回首页</a>
+  <div class="mod-head">
+    <div>
+      <h1>{{ module.icon }} {{ module.name }}</h1>
+      <p class="sub">{{ module.desc }}</p>
+    </div>
+    <a class="hist-link" href="{{ url_for('history') }}">📜 历史记录</a>
+  </div>
+
+  {% if show_tpl_preview %}
+  <div class="info-box" style="margin-bottom:14px">
+    💡 不确定选哪套排版？<a class="hist-link" href="{{ url_for('resume_templates') }}" target="_blank">👀 查看 4 套模板示例（含真实渲染效果）</a>，挑好后在下方的「简历排版模板」里选<strong>同名模板</strong>即可。
+  </div>
+  {% endif %}
+
+  {% if module.fields %}
+  <form method="post" id="mod-form" enctype="multipart/form-data">
+    {% set ns = namespace(in_fieldset=false) %}
+    {% for f in module.fields %}
+      {% if f.type == 'section' %}
+        {% if ns.in_fieldset %}</fieldset>{% endif %}
+        <fieldset><legend>{{ f.label }}</legend>
+        {% set ns.in_fieldset = true %}
+      {% elif f.type == 'info' %}
+        <div class="info-box">{{ f.content | safe }}</div>
+      {% else %}
+        <label>{{ f.label }}</label>
+        {% if f.type == 'textarea' %}
+          <textarea name="{{ f.name }}" rows="4" placeholder="{{ f.placeholder or '' }}"></textarea>
+        {% elif f.type == 'select' %}
+          <select name="{{ f.name }}">
+            <option value="">{{ f.placeholder or '请选择' }}</option>
+            {% for opt in f.options %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}
+          </select>
+        {% elif f.type == 'number' %}
+          <input type="number" name="{{ f.name }}" placeholder="{{ f.placeholder or '' }}">
+        {% elif f.type == 'file' %}
+          <input type="file" name="{{ f.name }}" accept="image/*">
+        {% else %}
+          <input type="text" name="{{ f.name }}" placeholder="{{ f.placeholder or '' }}">
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+    {% if ns.in_fieldset %}</fieldset>{% endif %}
+    <div class="form-actions">
+      {% if has_last %}
+        <button type="button" class="btn-ghost" onclick="loadLast('{{ module.key }}')">📥 载入上次填写</button>
+      {% endif %}
+      <button type="submit" class="btn-primary">生成</button>
+    </div>
+  </form>
+  {% endif %}
+
+  {% if saved %}
+    <div class="saved-hint">✅ 已存档到本地，可在 <a href="{{ url_for('history') }}">历史</a> 中回看，并会用于让后续建议更连贯。</div>
+  {% endif %}
+
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+  {% if result %}
+  <div class="result">
+    <div class="result-bar">
+      <span>结果</span>
+      <button onclick="downloadText('result-text','{{ module.name }}.md')">下载 .md</button>
+    </div>
+    <pre id="result-text">{{ result }}</pre>
+  </div>
+  {% endif %}
+
+  {% if review_result %}
+  <div class="result">
+    <div class="result-bar">
+      <span>复盘报告</span>
+      <button onclick="downloadText('review-text','面试复盘报告.md')">下载 .md</button>
+    </div>
+    <pre id="review-text">{{ review_result }}</pre>
+  </div>
+  <p class="hint">已保存到：{{ saved_md }}</p>
+  {% endif %}
+
+  <script>
+    function downloadText(id, filename) {
+      var t = document.getElementById(id).textContent;
+      var blob = new Blob([t], { type: 'text/markdown;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+    function loadLast(key) {
+      fetch('/api/last/' + key).then(r => r.json()).then(d => {
+        if (!d.ok) { alert('没有可载入的历史记录'); return; }
+        var form = d.form || {};
+        for (var name in form) {
+          var el = document.querySelector('#mod-form [name="' + CSS.escape(name) + '"]');
+          if (!el) continue;
+          if (el.tagName === 'SELECT') {
+            for (var i = 0; i < el.options.length; i++) {
+              if (el.options[i].value === form[name]) { el.selectedIndex = i; break; }
+            }
+          } else {
+            el.value = form[name];
+          }
+        }
+        var ts = d.ts || '';
+        var pretty = ts.replace(/(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})/, '$1-$2-$3 $4:$5:$6');
+        var bar = document.querySelector('.saved-hint');
+        if (!bar) {
+          bar = document.createElement('div');
+          bar.className = 'saved-hint';
+          document.querySelector('#mod-form').before(bar);
+        }
+        bar.textContent = '📥 已载入 ' + pretty + ' 的填写，修改后点「生成」即可覆盖更新。';
+      }).catch(() => alert('载入失败'));
+    }
+  </script>
+{% endblock %}

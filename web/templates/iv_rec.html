@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ module.name }}{% endblock %}
+{% block content %}
+  <a class="back" href="{{ url_for('index') }}">← 返回首页</a>
+  <div class="mod-head">
+    <div>
+      <h1>{{ module.icon }} {{ module.name }}</h1>
+      <p class="sub">{{ module.desc }}</p>
+    </div>
+    <a class="hist-link" href="{{ url_for('history') }}">📜 历史记录</a>
+  </div>
+
+  <form method="post" id="iv-form">
+    <fieldset>
+      <legend>🏢 这场面试</legend>
+      <div class="row3">
+        <div><label>公司</label><input type="text" name="company" value="{{ form.company or '' }}" placeholder="例：字节跳动"></div>
+        <div><label>岗位</label><input type="text" name="job" value="{{ form.job or '' }}" placeholder="例：后端开发"></div>
+        <div><label>轮次</label><select name="round">
+          <option>初面（HR/综合）</option><option>群面</option><option>技术面</option><option>HR面</option><option>终面（总监/合伙人）</option>
+        </select></div>
+        <div><label>日期</label><input type="date" name="date" value="{{ form.date or '' }}"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>🎙 问答记录 / 现场笔记（边面边记，或面后凭回忆补）</legend>
+      <label>把记得的问题与你当时的回答要点逐条写下来（可零散、可口语）</label>
+      <textarea name="qa" rows="8" placeholder="Q1：请做一分钟自我介绍&#10;A1：我是…，做过…（当时有点紧张，结尾没说清项目成果）&#10;Q2：讲讲你最熟的一个项目&#10;A2：…"></textarea>
+      <label>其他笔记（环境/面试官印象/突发状况等）</label>
+      <textarea name="notes" rows="3" placeholder="例如：面试官中途打断了我两次；会议室网络卡"></textarea>
+      <label>本人即时自评（1-10，面完马上打最准）</label>
+      <input type="number" name="self_eval" min="1" max="10" value="{{ form.self_eval or '' }}" placeholder="7">
+    </fieldset>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">整理这场面试</button>
+    </div>
+  </form>
+
+  {% if saved %}<div class="saved-hint">✅ 已存档到本地，这场记录会进入「求职画像」的成长时间线。</div>{% endif %}
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+  {% if result %}
+  <div class="result">
+    <div class="result-bar">
+      <span>整理结果</span>
+      <button onclick="downloadText('iv-result','面试记录整理.md')">下载 .md</button>
+    </div>
+    <pre id="iv-result">{{ result }}</pre>
+  </div>
+  {% endif %}
+
+  <script>
+    function downloadText(id, filename) {
+      var t = document.getElementById(id).textContent;
+      var blob = new Blob([t], { type: 'text/markdown;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+  </script>
+{% endblock %}

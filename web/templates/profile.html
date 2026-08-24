@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ module.name }}{% endblock %}
+{% block content %}
+  <a class="back" href="{{ url_for('index') }}">← 返回首页</a>
+  <div class="mod-head">
+    <div>
+      <h1>{{ module.icon }} {{ module.name }}</h1>
+      <p class="sub">{{ module.desc }}</p>
+    </div>
+    <a class="hist-link" href="{{ url_for('history') }}">📜 历史记录</a>
+  </div>
+
+  <form method="post" id="pf-form">
+    <fieldset>
+      <legend>👤 个人信息卡</legend>
+      <label>姓名</label>
+      <input type="text" name="pf_name" value="{{ person.name or '' }}" placeholder="用于画像署名">
+      <div class="row3">
+        <div>
+          <label>目标岗位</label>
+          <input type="text" name="pf_target" value="{{ person.target or '' }}" placeholder="例：后端开发">
+        </div>
+        <div>
+          <label>求职阶段</label>
+          <select name="pf_stage">
+            {% for opt in ["准备中","初面中","多轮面试中","谈Offer中","已上岸"] %}
+            <option value="{{ opt }}" {% if person.stage == opt %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>📊 六维能力自评（1-10，越用越准）</legend>
+      {% for d in dims %}
+      <div class="pf-row">
+        <label>{{ loop.index }}. {{ d.label }} <small>{{ d.hint }}</small></label>
+        <div class="pf-slider">
+          <input type="range" min="1" max="10" value="{{ scores.get(d.k, 6) }}" name="pf_{{ d.k }}"
+                 oninput="document.getElementById('v_{{ d.k }}').textContent=this.value">
+          <span class="pf-val" id="v_{{ d.k }}">{{ scores.get(d.k, 6) }}</span> /10
+        </div>
+      </div>
+      {% endfor %}
+    </fieldset>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">生成画像</button>
+    </div>
+  </form>
+
+  {% if saved %}<div class="saved-hint">✅ 已存档到本地「求职档案」，后续其他模块的建议会更连贯。</div>{% endif %}
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+  <div class="profile-canvas">
+    <div class="radar-box">
+      <h3>📈 能力雷达（按自评计算）</h3>
+      {{ radar | safe }}
+    </div>
+    <div class="signals-box">
+      <h3>📡 已收集到的痕迹</h3>
+      <p class="note">面试复盘 <b>{{ signals.get('interview-review', 0) }}</b> 次 ｜ JD分析 <b>{{ signals.get('jd', 0) }}</b> 次 ｜
+        简历生成 <b>{{ '已' if signals.get('resume') else '未' }}</b> ｜ 职业规划 <b>{{ '已' if signals.get('career') else '未' }}</b> ｜
+        模拟 <b>{{ signals.get('interview-sim', 0) }}</b> 次</p>
+      <h3>📈 面试成长时间线</h3>
+      {% if timeline %}
+      <ol class="tl">
+        {% for t in timeline %}
+        <li>{{ t.ts[:8] }} ｜ {{ t.kind }} ｜ {{ t.round or '—' }} ｜ {{ t.company or '?' }}{{ (' · ' + t.job) if t.job else '' }}{{ (' 自评 ' + t.self|string + '/10') if t.self is not none else '' }}</li>
+        {% endfor %}
+      </ol>
+      {% else %}
+      <p class="note">还没有任何模拟 / 复盘记录。去「面试模拟」「面试复盘」用过之后，这里会自动把每次「轮次 · 公司 · 岗位」串成时间线，并一起算进画像。</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if result %}
+  <div class="result">
+    <div class="result-bar">
+      <span>AI 深度画像</span>
+      <button onclick="downloadText('pf-result','求职画像.md')">下载 .md</button>
+    </div>
+    <pre id="pf-result">{{ result }}</pre>
+  </div>
+  {% endif %}
+
+  <script>
+    function downloadText(id, filename) {
+      var t = document.getElementById(id).textContent;
+      var blob = new Blob([t], { type: 'text/markdown;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+  </script>
+{% endblock %}
